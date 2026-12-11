@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Puzzle Budaya Nusantara — Game Edukasi Pancasila Gen-Z</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Kanvas konfeti perayaan -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Header Navigasi Atas -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brand-home" role="button" tabindex="0" title="Kembali ke Beranda">
+        <span class="brand-flag" aria-hidden="true">🇮🇩</span>
+        <div>
+          <div class="brand-title">Puzzle Budaya Nusantara</div>
+          <div class="brand-sub">Sila ke-3 • Persatuan Indonesia • 5×5 Challenge</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-nav-dashboard" class="btn-icon btn-nav-dash" type="button" title="Buka Dashboard & Peringkat">
+          <span aria-hidden="true">🏆</span>
+          <span class="btn-icon-label">Dashboard</span>
+        </button>
+        <button id="btn-sound" class="btn-icon" type="button" aria-label="Matikan atau nyalakan suara" title="Efek Suara">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+          <span class="btn-icon-label" id="sound-label">Suara On</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- ==================== LAYAR 1: BERANDA & IDENTITAS ==================== -->
+    <section id="screen-home" class="screen active" aria-labelledby="home-title">
+      <div class="hero-card">
+        <div class="pill-row">
+          <span class="pill pill-red">Pancasila Sila ke-3</span>
+          <span class="pill pill-gold">Bhinneka Tunggal Ika</span>
+          <span class="pill pill-mint">Edisi Mahasiswa Gen-Z</span>
+          <span class="pill pill-purple">Puzzle 5×5</span>
+        </div>
+
+        <h1 id="home-title" class="hero-title">
+          Susun Kepingan <span class="highlight-text">Budaya Nusantara</span>
+        </h1>
+        <p class="hero-tagline">
+          Beda-beda budayanya, satu Indonesiaku! Uji fokus &amp; kecepatanmu menyusun <strong>25 keping puzzle (5×5)</strong> dari 6 kekayaan budaya Indonesia, kejar waktu tercepat, dan kunci posisimu di papan peringkat kampus!
+        </p>
+
+        <form id="player-form" class="player-form" novalidate>
+          <div class="form-group">
+            <label for="input-nama">Nama Lengkap</label>
+            <input
+              type="text"
+              id="input-nama"
+              name="nama"
+              placeholder="Contoh: Nadya Putri"
+              autocomplete="name"
+              maxlength="60"
+              required
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="select-prodi">Program Studi</label>
+              <select id="select-prodi" name="prodi" required>
+                <option value="">-- Pilih Prodi --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="select-angkatan">Angkatan</label>
+              <select id="select-angkatan" name="angkatan" required>
+                <option value="">-- Pilih Angkatan --</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="form-alert" class="alert-box hidden" role="alert"></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">
+              Mulai Main — Gaskeun! 🚀
+            </button>
+            <button type="button" id="btn-open-dashboard" class="btn btn-secondary btn-lg">
+              Lihat Dashboard &amp; Peringkat 🏆
+            </button>
+          </div>
+        </form>
+
+        <div class="rules-strip">
+          <div class="rule-item"><span>🎴</span> <strong>6 Tema Budaya:</strong> Pilih kartu misteri atau gacha acak kategori Nusantara.</div>
+          <div class="rule-item"><span>🧩</span> <strong>Grid 5×5 (25 Kotak):</strong> Geser (drag) atau tap 2 kotak buat tukar posisi.</div>
+          <div class="rule-item"><span>⏱️</span> <strong>Kejar Rekor:</strong> Batas waktu <span id="home-time-limit">300</span> detik — makin cepat makin top!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LAYAR 2: PILIH / GACHA 6 KATEGORI ==================== -->
+    <section id="screen-select" class="screen" aria-labelledby="select-title">
+      <div class="section-header">
+        <span class="pill pill-purple">Tahap 1 • Pilih Tantangan Budaya</span>
+        <h2 id="select-title" class="section-title">Pilih 1 dari 6 Kartu Misteri! 🎴</h2>
+        <p id="select-subtitle" class="section-subtitle">
+          Ada 6 gambar budaya Nusantara yang siap dipecah jadi 5×5 kotak. Klik kartu misteri atau tekan tombol Gacha Acak!
+        </p>
+        <div class="select-actions-bar">
+          <button id="btn-gacha-random" type="button" class="btn btn-gold">
+            🎲 Gacha Acak Sekarang!
+          </button>
+          <button id="btn-toggle-peek-cards" type="button" class="btn btn-secondary">
+            👀 Mode Pilih Kategori Terbuka
+          </button>
+        </div>
+      </div>
+
+      <div id="category-grid" class="category-grid" role="list" aria-label="Enam kategori puzzle budaya Nusantara">
+        <!-- Diisi via script.js -->
+      </div>
+    </section>
+
+    <!-- ==================== LAYAR 3: ARENA PUZZLE 5x5 ==================== -->
+    <section id="screen-game" class="screen" aria-labelledby="game-category-title">
+      <div class="game-hud">
+        <div class="hud-left">
+          <div class="hud-badges">
+            <span id="game-category-badge" class="pill pill-gold">Kategori</span>
+            <span id="game-player-badge" class="pill pill-mint">Pemain</span>
+          </div>
+          <h2 id="game-category-title" class="hud-title">Puzzle 5×5 Budaya</h2>
+          <p id="game-origin-text" class="hud-origin">Daerah Asal</p>
+        </div>
+        <div class="hud-stats">
+          <div class="stat-chip stat-progress" aria-live="polite">
+            <span class="stat-label">Pas</span>
+            <strong id="game-progress">0/25</strong>
+          </div>
+          <div class="stat-chip stat-moves">
+            <span class="stat-label">Langkah</span>
+            <strong id="game-moves">0</strong>
+          </div>
+          <div id="timer-chip" class="stat-chip stat-timer" aria-live="off">
+            <span class="stat-label">Waktu</span>
+            <strong id="game-timer">00:00</strong>
+            <span id="game-timer-max" class="stat-max">/ 05:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-tip-bar">
+        <span aria-hidden="true">💡</span>
+        <span>
+          <strong>Cara main:</strong> Seret (<em>drag &amp; drop</em>) kotak ke posisi lain, atau <strong>tap kotak pertama</strong> lalu <strong>tap kotak tujuan</strong> untuk menukar! Kotak yang pas akan menyala hijau.
+        </span>
+      </div>
+
+      <div class="puzzle-workspace">
+        <!-- Papan Puzzle 5x5 -->
+        <div class="puzzle-board-card">
+          <div class="puzzle-board-wrap">
+            <div id="puzzle-board" class="puzzle-board" aria-label="Papan puzzle 5 kali 5">
+              <!-- 25 kotak diisi via script.js -->
+            </div>
+            <!-- Overlay intip gambar asli -->
+            <div id="peek-overlay" class="peek-overlay hidden" aria-hidden="true">
+              <img id="peek-full-img" src="" alt="Pratinjau gambar asli" />
+              <span class="peek-badge">Pratinjau Gambar Asli</span>
+            </div>
+          </div>
+
+          <div class="progress-bar-track" aria-hidden="true">
+            <div id="puzzle-progress-fill" class="progress-bar-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Panel Samping: Referensi & Kontrol -->
+        <aside class="puzzle-side-panel">
+          <div class="side-card">
+            <div class="side-card-head">
+              <h3>Referensi Gambar</h3>
+              <button id="btn-toggle-ref" type="button" class="btn-chip">Sembunyikan</button>
+            </div>
+            <div id="ref-preview-box" class="ref-preview-box">
+              <img id="ref-thumb-img" src="" alt="Gambar referensi budaya" />
+            </div>
+            <p class="side-hint-text">
+              Gunakan gambar ini sebagai panduan menyusun 25 kotak!
+            </p>
+          </div>
+
+          <div class="side-card">
+            <h3>Alat Bantu &amp; Aksi</h3>
+            <div class="tool-buttons">
+              <button id="btn-peek-hold" type="button" class="btn btn-sky btn-block">
+                👁️ Intip di Papan (3 detik)
+              </button>
+              <button id="btn-toggle-numbers" type="button" class="btn btn-secondary btn-block">
+                🔢 Nomor Bantuan: OFF
+              </button>
+              <button id="btn-reshuffle" type="button" class="btn btn-gold btn-block">
+                🔀 Acak Ulang Kotak
+              </button>
+              <button id="btn-finish-early" type="button" class="btn btn-danger-outline btn-block">
+                ✅ Selesaikan Sekarang
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== LAYAR 4: DASHBOARD & PAPAN PERINGKAT ==================== -->
+    <section id="screen-dashboard" class="screen" aria-labelledby="dashboard-title">
+      <!-- Banner Fakta Budaya (tampil jika baru selesai main) -->
+      <div id="last-play-banner" class="last-play-banner hidden">
+        <img id="last-play-img" class="last-play-thumb" src="" alt="Budaya yang baru diselesaikan" />
+        <div class="last-play-info">
+          <div class="pill-row" style="margin-bottom: 6px;">
+            <span id="last-play-cat" class="pill pill-gold">Kategori</span>
+            <span id="last-play-status" class="pill pill-mint">Selesai 25/25</span>
+          </div>
+          <h3 id="last-play-title">Rumah Gadang — Sumatra Barat</h3>
+          <p id="last-play-fact">Fakta budaya Nusantara...</p>
+        </div>
+      </div>
+
+      <!-- Header Dashboard -->
+      <div class="dashboard-header-card">
+        <div class="leaderboard-header">
+          <div>
+            <span class="pill pill-gold">Hall of Fame Kampus • Data Lokal</span>
+            <h2 id="dashboard-title" class="section-title" style="margin-top: 6px;">Dashboard &amp; Papan Peringkat 🏆</h2>
+            <p class="section-subtitle" style="margin: 4px 0 0;">
+              Statistik real-time dari semua pemain di perangkat ini. Peringkat diurutkan dari ketepatan tertinggi, waktu tercepat, lalu langkah tersedikit.
+            </p>
+          </div>
+          <div class="leaderboard-top-actions">
+            <button id="btn-play-again" type="button" class="btn btn-primary">
+              Main Lagi / Pemain Baru 🔄
+            </button>
+          </div>
+        </div>
+
+        <!-- Bento KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-yellow">
+            <span class="kpi-icon" aria-hidden="true">👥</span>
+            <span class="kpi-label">Total Sesi Main</span>
+            <strong id="kpi-total-players" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-mint">
+            <span class="kpi-icon" aria-hidden="true">⚡</span>
+            <span class="kpi-label">Rekor Tercepat (25/25)</span>
+            <strong id="kpi-best-time" class="kpi-value">--:--</strong>
+          </div>
+          <div class="kpi-card kpi-purple">
+            <span class="kpi-icon" aria-hidden="true">🎯</span>
+            <span class="kpi-label">Tuntas Sempurna</span>
+            <strong id="kpi-perfect-count" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-sky">
+            <span class="kpi-icon" aria-hidden="true">🏫</span>
+            <span class="kpi-label">Prodi Paling Aktif</span>
+            <strong id="kpi-top-prodi" class="kpi-value kpi-value-sm">-</strong>
+          </div>
+        </div>
+
+        <!-- Podium Top 3 -->
+        <div id="podium-section" class="podium-section hidden">
+          <h3 class="sub-heading">🔥 Top 3 Juara Nusantara</h3>
+          <div id="podium-grid" class="podium-grid">
+            <!-- Diisi via script.js -->
+          </div>
+        </div>
+
+        <!-- Statistik Visual per Kategori -->
+        <div class="stats-split">
+          <div class="mini-stat-box">
+            <h3 class="sub-heading">📊 Popularitas 6 Kategori Budaya</h3>
+            <div id="category-bars" class="bar-list">
+              <!-- Diisi via script.js -->
+            </div>
+          </div>
+          <div class="mini-stat-box">
+            <h3 class="sub-heading">🎓 Partisipasi Top Prodi</h3>
+            <div id="prodi-bars" class="bar-list">
+              <!-- Diisi via script.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Papan Peringkat -->
+      <div class="leaderboard-card">
+        <div class="leaderboard-filters">
+          <div class="filter-group">
+            <label for="filter-search">Cari Nama</label>
+            <input type="text" id="filter-search" placeholder="Ketik nama mahasiswa..." />
+          </div>
+          <div class="filter-group">
+            <label for="filter-category">Filter Kategori</label>
+            <select id="filter-category">
+              <option value="all">Semua Kategori</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-prodi">Filter Prodi</label>
+            <select id="filter-prodi">
+              <option value="all">Semua Prodi</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-angkatan">Filter Angkatan</label>
+            <select id="filter-angkatan">
+              <option value="all">Semua Angkatan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nama</th>
+                <th>Prodi</th>
+                <th>Angkatan</th>
+                <th>Kategori &amp; Budaya</th>
+                <th>Skor</th>
+                <th>Waktu</th>
+                <th>Langkah</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+              <!-- Diisi via script.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="leaderboard-empty" class="empty-state hidden">
+          Belum ada data peringkat untuk filter ini. Yuk jadi yang pertama memecahkan rekor! ✨
+        </div>
+
+        <div class="leaderboard-footer-actions">
+          <button id="btn-export-csv" type="button" class="btn btn-mint">
+            Ekspor CSV 📥
+          </button>
+          <button id="btn-reset-board" type="button" class="btn btn-danger-outline">
+            Reset Papan Peringkat 🔒
+          </button>
+        </div>
+      </div>
+
+      <div class="unity-banner">
+        <div class="unity-icon" aria-hidden="true">🇮🇩</div>
+        <div>
+          <h3>Bhinneka Tunggal Ika</h3>
+          <p>
+            Seperti 25 keping puzzle yang berbeda bentuk &amp; warnanya — saat disatukan dengan harmoni, terciptalah keindahan Indonesia yang utuh. Kenal budayanya, jaga persatuannya!
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>
+      <strong>Puzzle Budaya Nusantara</strong> • Edukasi Pancasila Sila ke-3 (Persatuan Indonesia) •
+      <button id="btn-open-credits" type="button" class="link-button">Kredit Gambar</button>
+    </p>
+  </footer>
+
+  <!-- ==================== POPUP 1: REVEAL TEMA + HITUNG MUNDUR ==================== -->
+  <div id="popup-reveal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reveal-category-name">
+    <div class="modal-card reveal-card">
+      <div id="reveal-theme-stage" class="reveal-stage">
+        <div id="reveal-icon" class="reveal-icon" aria-hidden="true">🏛️</div>
+        <span class="pill pill-gold">Tema Puzzle Kamu!</span>
+        <h2 id="reveal-category-name" class="reveal-title">Rumah Adat</h2>
+        <p id="reveal-item-name" class="reveal-item-sub">Rumah Gadang • Sumatra Barat</p>
+        <p id="reveal-cheer" class="reveal-cheer">Siap menyusun 25 keping budaya Nusantara?</p>
+      </div>
+
+      <div id="reveal-countdown-stage" class="countdown-stage hidden" aria-live="assertive">
+        <div id="countdown-number" class="countdown-number">3</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== POPUP 2: PERMAINAN SELESAI ==================== -->
+  <div id="popup-finish" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="finish-title">
+    <div class="modal-card finish-card">
+      <div id="finish-badge" class="finish-emoji" aria-hidden="true">🎉</div>
+      <h2 id="finish-title" class="finish-title">Puzzle Selesai! 🎉</h2>
+      <p id="finish-reason" class="finish-reason hidden">Waktu habis! Progresmu otomatis disimpan.</p>
+
+      <div class="finish-stats finish-stats-3">
+        <div class="finish-stat-box box-yellow">
+          <span>Ketepatan</span>
+          <strong id="finish-score">25/25</strong>
+        </div>
+        <div class="finish-stat-box box-mint">
+          <span>Waktu</span>
+          <strong id="finish-time">01:12</strong>
+        </div>
+        <div class="finish-stat-box box-purple">
+          <span>Langkah</span>
+          <strong id="finish-moves">34</strong>
+        </div>
+      </div>
+
+      <div id="finish-fact-box" class="finish-fact-box">
+        <strong id="finish-fact-title">Tahukah Kamu?</strong>
+        <p id="finish-fact-text"></p>
+      </div>
+
+      <p id="finish-comment" class="finish-comment">Slay banget! Kamu emang anak Nusantara sejati!</p>
+
+      <button id="btn-go-dashboard" type="button" class="btn btn-primary btn-lg" style="width: 100%;">
+        Lihat Dashboard &amp; Peringkat 🏆
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI UMUM ==================== -->
+  <div id="modal-confirm" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card confirm-card">
+      <h3 id="confirm-title" class="modal-title">Konfirmasi</h3>
+      <p id="confirm-message" class="modal-text">Yakin mau menyelesaikan sekarang?</p>
+      <div class="modal-actions">
+        <button id="btn-confirm-cancel" type="button" class="btn btn-secondary">Lanjut Main</button>
+        <button id="btn-confirm-ok" type="button" class="btn btn-primary">Ya, Selesai!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL RESET PIN ADMIN ==================== -->
+  <div id="modal-pin" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <div class="modal-card confirm-card">
+      <h3 id="pin-title" class="modal-title">Reset Papan Peringkat 🔒</h3>
+      <p class="modal-text">
+        Khusus panitia/admin. Masukkan PIN untuk menghapus semua data papan peringkat di browser ini. (Default PIN: <strong>1234</strong>)
+      </p>
+      <div class="form-group" style="text-align: left; margin-bottom: 12px;">
+        <label for="input-admin-pin">PIN Admin</label>
+        <input type="password" id="input-admin-pin" inputmode="numeric" placeholder="Masukkan PIN..." autocomplete="off" />
+      </div>
+      <div id="pin-error" class="alert-box hidden" role="alert"></div>
+      <div class="modal-actions">
+        <button id="btn-pin-cancel" type="button" class="btn btn-secondary">Batal</button>
+        <button id="btn-pin-confirm" type="button" class="btn btn-danger">Hapus Semua Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KREDIT GAMBAR ==================== -->
+  <div id="modal-credits" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="credits-title">
+    <div class="modal-card credits-card">
+      <div class="credits-header">
+        <div>
+          <h3 id="credits-title" class="modal-title">Kredit Gambar &amp; Lisensi 📷</h3>
+          <p class="modal-sub">Semua 6 foto budaya disimpan lokal (offline-ready) dan bersumber dari lisensi terbuka Wikimedia Commons.</p>
+        </div>
+        <button id="btn-close-credits" type="button" class="btn-icon" aria-label="Tutup kredit gambar">✕</button>
+      </div>
+      <div id="credits-list" class="credits-list">
+        <!-- Diisi via credits.js -->
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="credits.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
